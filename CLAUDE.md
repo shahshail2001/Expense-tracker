@@ -20,6 +20,9 @@ spendly/
 │   │   └── style.css       # Single global stylesheet — no per-page CSS files yet
 │   └── js/
 │       └── main.js         # Vanilla JS only
+├── tests/
+│   ├── conftest.py     # Fixtures: temp_db (monkeypatches DB_PATH), seeded_db
+│   └── test_db.py      # Data-layer tests
 └── requirements.txt
 ```
 
@@ -113,6 +116,7 @@ pytest -s
 - **Never put DB logic in route functions** — it belongs in `database/db.py`
 - **Never install new packages** mid-feature without flagging it — keep `requirements.txt` in sync
 - **Never use JS frameworks** — the frontend is intentionally vanilla
-- **`database/db.py` is currently empty** — do not assume helpers exist until the step that implements them
+- **`database/db.py` implements `get_db()`, `init_db()`, `seed_db()`** (Step 1) — DB file is `expense_tracker.db` in the project root (gitignored); fixed categories live in `CATEGORIES`. Do not assume other helpers exist until the step that implements them
+- **Importing `app.py` runs `init_db()` + `seed_db()`** against the real DB — in tests, monkeypatch `database.db.DB_PATH` (see `tests/conftest.py`) before importing `app`
 - **FK enforcement is manual** — SQLite foreign keys are off by default; `get_db()` must run `PRAGMA foreign_keys = ON` on every connection
 - The app runs on **port 5001**, not the Flask default 5000 — don't change this
